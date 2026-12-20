@@ -85,5 +85,7 @@ jobs:
             echo "OIDC test: $(terraform output -raw oidc_playground_url)"
             echo
             echo "SAML test: $(terraform output -raw saml_test_url)"
+            echo
+            echo "Keycloak (identity lab) app ID for lab/idlab/Start-F360Keycloak.ps1 -AppId: $(terraform output -raw keycloak_saml_client_id)"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           echo '### End of lab outputs'

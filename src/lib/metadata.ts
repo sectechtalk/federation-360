@@ -24,7 +24,7 @@ export interface SamlMetadata {
 
 const short = (b: string) => b.split(":").pop() ?? b;
 
-export async function parseSamlMetadata(xml: string): Promise<SamlMetadata> {
+export async function parseSamlMetadata(xml: string, now = new Date()): Promise<SamlMetadata> {
   const doc = new DOMParser().parseFromString(xml.trim(), "application/xml");
   if (doc.getElementsByTagName("parsererror")[0]) throw new Error("The metadata isn't valid XML. Paste the whole file.");
   const ed = doc.getElementsByTagNameNS(MD, "EntityDescriptor")[0];
@@ -59,7 +59,7 @@ export async function parseSamlMetadata(xml: string): Promise<SamlMetadata> {
         const b64 = child.getElementsByTagNameNS(DS, "X509Certificate")[0]?.textContent ?? "";
         const entry: SamlMetadata["certs"][number] = { use: child.getAttribute("use") ?? "signing+encryption", role };
         try {
-          entry.cert = await parseCertificate(b64);
+          entry.cert = await parseCertificate(b64, now);
         } catch {
           entry.error = "Couldn't parse this certificate.";
         }

@@ -6,6 +6,8 @@ import { useCollection, useStore } from "./lib/store";
 import type { AppIntegration, Tenant } from "./lib/types";
 import { exampleData } from "./data/seed";
 import GettingStarted from "./views/GettingStarted";
+import FeatureRequests from "./views/FeatureRequests";
+import ProjectSetup from "./views/ProjectSetup";
 import Overview from "./views/Overview";
 import Inventory from "./views/Inventory";
 import Wizards from "./views/Wizards";
@@ -30,7 +32,9 @@ import Investigate from "./views/Investigate";
 import { AppSwitcher, NavIcon, NavSection, ThemeToggle, useNavDrawer } from "./360/Shell360";
 
 const ROUTES = [
-  { id: "start", label: "Start here", group: "Getting started", icon: "rocket", el: GettingStarted },
+  { id: "start", label: "Start here", group: "New hire", icon: "rocket", el: GettingStarted },
+  { id: "project-setup", label: "Project setup", group: "New hire", icon: "plug", el: ProjectSetup },
+  { id: "feedback", label: "Feature requests", group: "New hire", icon: "ticket", el: FeatureRequests },
   { id: "overview", label: "Overview", group: "Manage", icon: "layout-dashboard", el: Overview },
   { id: "inventory", label: "Inventory", group: "Manage", icon: "boxes", el: Inventory },
   { id: "discover", label: "Discover", group: "Manage", icon: "compass", el: Discover },
@@ -151,7 +155,7 @@ export default function App() {
   );
 
   const View = ROUTES.find((r) => r.id === route)!.el;
-  const groups = ["Getting started", "Manage", "Protect", "Troubleshoot", "Learn"];
+  const groups = ["New hire", "Manage", "Protect", "Troubleshoot", "Learn"];
 
   return (
     <Ctx.Provider value={ctx}>

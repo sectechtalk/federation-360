@@ -30,6 +30,11 @@ export function r360Base(url: string): string {
   }
 }
 
+/** New hire > Feature requests: Remediation 360's own Feature requests page with Federation 360 chosen. */
+export function r360FeedbackUrl(url: string): string {
+  return `${r360Base(url)}/#feedback/${encodeURIComponent("Federation 360")}`;
+}
+
 const appParams = (apps: ContainApp[]) =>
   apps
     .filter((a) => GUID.test(a.spId))

@@ -21,6 +21,15 @@ output "testapp_saml_client_id" {
   value = azuread_application.testapp_saml.client_id
 }
 
+output "keycloak_saml_client_id" {
+  description = "Pass to lab/idlab/Start-F360Keycloak.ps1 -AppId."
+  value       = azuread_application.keycloak_saml.client_id
+}
+
+output "keycloak_saml_entity_id" {
+  value = local.keycloak_entity_id
+}
+
 output "discovery_client_id" {
   description = "Client ID for Federation 360's Discover page (Sign in and scan)."
   value       = azuread_application.discovery.client_id

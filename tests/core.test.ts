@@ -75,7 +75,8 @@ test("expired access token flagged", async () => {
 });
 
 test("metadata and discovery checks", async () => {
-  const m = await parseSamlMetadata(SAMPLE_IDP_METADATA);
+  // The sample "expiring" certificate has a fixed end date (2026-12-01), so judge it from a fixed day 10 days before.
+  const m = await parseSamlMetadata(SAMPLE_IDP_METADATA, new Date("2026-11-21T00:00:00Z"));
   expect(m.entityId).toMatch(/sts\.windows\.net/);
   expect(m.certs.length).toBe(2);
   const f = checkSamlMetadata(m);

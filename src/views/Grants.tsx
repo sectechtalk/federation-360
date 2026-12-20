@@ -6,6 +6,7 @@ import {
   type GrantRisk, type GrantRow,
 } from "../lib/grants";
 import { Section } from "../components/Section";
+import { PortalLinks } from "../components/PortalLinks";
 
 type RiskFilter = "risky" | "all" | GrantRisk;
 
@@ -101,10 +102,12 @@ export default function Grants() {
               so check it in the portal.
             </p>
             <div className="row">
-              <a className="btn sm" href={CONSENT_SETTINGS_URL} target="_blank" rel="noreferrer">Entra: user consent settings ↗</a>
               <button className="btn sm" onClick={() => go("playbooks", { id: "oauth-user-consent" })}>Shadow IT playbook</button>
               <button className="btn sm" onClick={() => go("playbooks", { id: "oauth-risky-grant" })}>Remove a risky grant playbook</button>
             </div>
+            <PortalLinks>
+              <a className="btn sm" href={CONSENT_SETTINGS_URL} target="_blank" rel="noreferrer">Entra: user consent settings ↗</a>
+            </PortalLinks>
           </Section>
 
           <Section className="panel stack">

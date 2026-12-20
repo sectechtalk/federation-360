@@ -12,6 +12,7 @@ import { browserSignInBlocker, currentRedirectUri, redeemCode, startSignIn, take
 import { samplePosture } from "../data/samplePosture";
 import postureScript from "../../posture/Export-F360Posture.ps1?raw";
 import { Section } from "../components/Section";
+import { PortalLinks } from "../components/PortalLinks";
 
 const SCRIPT_NAME = "Export-F360Posture.ps1";
 const GUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -298,7 +299,7 @@ export default function Posture() {
             ) : (
               <p className="muted">Not read in this scan (needs Policy.Read.All).</p>
             )}
-            <div><a className="btn sm" href={PORTAL.methodsPolicy} target="_blank" rel="noreferrer">Entra: authentication methods policies ↗</a></div>
+            <PortalLinks><a className="btn sm" href={PORTAL.methodsPolicy} target="_blank" rel="noreferrer">Entra: authentication methods policies ↗</a></PortalLinks>
           </Section>
 
           <Section className="panel stack">

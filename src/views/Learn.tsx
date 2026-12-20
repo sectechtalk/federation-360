@@ -10,6 +10,7 @@ import { BASICS_ID, BASICS_TITLE, BASICS_INTRO, BASICS_ALT, BASICS_CARDS, BASICS
 import gifDark from "../assets/learn/sso-oauth-oidc-saml-dark.gif";
 import stillDark from "../assets/learn/sso-oauth-oidc-saml-dark.png";
 import { Section, openSection } from "../components/Section";
+import { PortalLinks } from "../components/PortalLinks";
 
 const GUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const STAGES: { v: LifeStage["id"]; l: string }[] = [
@@ -194,21 +195,22 @@ function DeviceSso() {
           </div>
         ))}
       </div>
-      <h3>Where to look in the portals</h3>
-      <ul className="plain stack small">
-        {DEVICE_SSO_PORTALS.map((p) => (
-          <li key={p.url} className="row">
-            <a className="btn sm" href={p.url} target="_blank" rel="noreferrer">Open {p.label} ↗</a>
-            <span>{p.what}</span>
-          </li>
-        ))}
-      </ul>
       <details>
         <summary><strong>Sources on Microsoft Learn</strong></summary>
         <ul className="plain small" style={{ marginTop: 6 }}>
           {DEVICE_SSO_SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}
         </ul>
       </details>
+      <PortalLinks>
+        <ul className="plain stack small">
+          {DEVICE_SSO_PORTALS.map((p) => (
+            <li key={p.url} className="row">
+              <a className="btn sm" href={p.url} target="_blank" rel="noreferrer">Open {p.label} ↗</a>
+              <span>{p.what}</span>
+            </li>
+          ))}
+        </ul>
+      </PortalLinks>
     </Section>
   );
 }

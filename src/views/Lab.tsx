@@ -1,15 +1,15 @@
 import { CodeBlock, ProtoChip, useApp } from "../components/ui";
 import { LAB_BUILDS, LAB_REPO, LAB_STEPS } from "../data/lab";
 import { Section } from "../components/Section";
+import { PortalLinks } from "../components/PortalLinks";
 
-const linkify = (text: string) =>
-  text.split(/(https?:\/\/[^\s)]+)/g).map((part, i) =>
-    /^https?:\/\//.test(part) ? (
-      <a key={i} href={part.replace(/[.,]$/, "")} target="_blank" rel="noreferrer">{part}</a>
-    ) : (
-      part
-    ),
-  );
+// 360 standard (2026-12-07): portal addresses stay readable in the step text, and the clickable links sit at the bottom
+// of the step in its "Portal links:" block.
+const URL_RE = /(https?:\/\/[^\s)]+)/g;
+const cleanUrl = (u: string) => u.replace(/[.,]$/, "");
+const showUrls = (text: string) =>
+  text.split(URL_RE).map((part, i) => (/^https?:\/\//.test(part) ? <span key={i} className="mono">{part}</span> : part));
+const stepUrls = (texts: (string | undefined)[]) => [...new Set(texts.flatMap((t) => (t ?? "").match(URL_RE) ?? []).map(cleanUrl))];
 
 export default function Lab() {
   const { go } = useApp();
@@ -63,7 +63,7 @@ export default function Lab() {
             </div>
             <p className="muted" style={{ maxWidth: "75ch" }}>{s.why}</p>
             <ol className="actions">
-              {s.actions.map((a) => <li key={a}>{linkify(a)}</li>)}
+              {s.actions.map((a) => <li key={a}>{showUrls(a)}</li>)}
             </ol>
             {s.code?.map((c) => (
               <div key={c.title} className="stack" style={{ gap: 6 }}>
@@ -71,7 +71,12 @@ export default function Lab() {
                 <CodeBlock code={c.body} />
               </div>
             ))}
-            {s.note && <div className="callout small">{linkify(s.note)}</div>}
+            {s.note && <div className="callout small">{showUrls(s.note)}</div>}
+            {stepUrls([...s.actions, s.note]).length > 0 && (
+              <PortalLinks>
+                {stepUrls([...s.actions, s.note]).map((u) => <a key={u} className="btn sm" href={u} target="_blank" rel="noreferrer">{u.replace(/^https?:\/\//, "")} ↗</a>)}
+              </PortalLinks>
+            )}
           </div>
         ))}
       </Section>

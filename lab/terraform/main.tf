@@ -34,6 +34,8 @@ locals {
 
   saml_entity_id    = "api://${var.tenant_id}/f360-lab-saml"
   testapp_entity_id = "api://${var.tenant_id}/f360-testapp-saml"
+  # Keycloak (lab/idlab) acts as a second SAML service provider that brokers Entra sign-ins.
+  keycloak_entity_id = "api://${var.tenant_id}/f360-keycloak-saml"
   saml_acs_url      = "https://jwt.ms"
 }
 
@@ -324,4 +326,43 @@ resource "azuread_app_role_assignment" "testapp_saml_users" {
   app_role_id         = "00000000-0000-0000-0000-000000000000"
   principal_object_id = each.value.object_id
   resource_object_id  = azuread_service_principal.testapp_saml.object_id
+}
+
+# ---------------------------------------------------------------- SAML: Keycloak (lab/idlab) brokering Entra
+
+# Keycloak runs in Docker on your PC (docker compose --profile keycloak) and signs users in through Entra over SAML.
+# Same pattern as the test app: localhost reply URL, signing certificate made by Entra, users assigned one by one.
+resource "azuread_application" "keycloak_saml" {
+  display_name     = "${local.prefix}Keycloak-SAML"
+  sign_in_audience = "AzureADMyOrg"
+  owners           = [data.azuread_client_config.current.object_id]
+  identifier_uris  = [local.keycloak_entity_id]
+
+  web {
+    redirect_uris = [var.keycloak_acs_url]
+  }
+}
+
+resource "azuread_service_principal" "keycloak_saml" {
+  client_id                     = azuread_application.keycloak_saml.client_id
+  owners                        = [data.azuread_client_config.current.object_id]
+  preferred_single_sign_on_mode = "saml"
+  app_role_assignment_required  = true
+
+  feature_tags {
+    enterprise            = true
+    custom_single_sign_on = true
+  }
+}
+
+resource "azuread_service_principal_token_signing_certificate" "keycloak_saml" {
+  service_principal_id = azuread_service_principal.keycloak_saml.id
+  display_name         = "CN=F360 Lab Keycloak SAML Signing"
+}
+
+resource "azuread_app_role_assignment" "keycloak_saml_users" {
+  for_each            = local.lab_users
+  app_role_id         = "00000000-0000-0000-0000-000000000000"
+  principal_object_id = each.value.object_id
+  resource_object_id  = azuread_service_principal.keycloak_saml.object_id
 }

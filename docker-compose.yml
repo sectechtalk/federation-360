@@ -5,6 +5,9 @@
 #   docker compose --profile testapp up -d testapp
 #                                          -> lab test app for the Live test page on http://localhost:5174
 #                                             (lab/testapp/Start-F360TestApp.ps1 sets it up and starts it for you)
+#   docker compose --profile keycloak up -d keycloak
+#                                          -> identity lab Keycloak (second IdP, SAML broker to Entra) on http://localhost:8081
+#                                             (lab/idlab/Start-F360Keycloak.ps1 sets it up and starts it for you)
 name: federation-360
 
 services:
@@ -47,5 +50,25 @@ services:
     environment:
       F360_TESTAPP_HOST: "0.0.0.0"
 
+  keycloak:
+    profiles: ["keycloak"]
+    image: quay.io/keycloak/keycloak:26.0.7
+    command: ["start-dev", "--http-port=8081", "--import-realm"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081"
+    env_file:
+      # Written by lab/idlab/Start-F360Keycloak.ps1 with a random first-start admin password. Never committed.
+      - path: lab/idlab/.local/keycloak.env
+        required: false
+    environment:
+      KC_HOSTNAME: "http://localhost:8081"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./lab/idlab/keycloak:/opt/keycloak/data/import:ro
+      # The whole data folder (owned by uid 1000 in the image), so a new volume is writable by Keycloak.
+      - keycloak_data:/opt/keycloak/data
+
 volumes:
   node_modules:
+  keycloak_data:

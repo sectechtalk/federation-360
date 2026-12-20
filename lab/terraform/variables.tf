@@ -42,3 +42,9 @@ variable "testapp_cloud_acs_url" {
     error_message = "testapp_cloud_acs_url must be empty or https://<host>.azurestaticapps.net/api/saml/acs."
   }
 }
+
+variable "keycloak_acs_url" {
+  description = "Reply URL (ACS) of the Keycloak SAML broker in lab/idlab. Keycloak runs in Docker on your PC."
+  type        = string
+  default     = "http://localhost:8081/realms/f360-lab/broker/entra-saml/endpoint"
+}

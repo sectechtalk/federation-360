@@ -10,6 +10,12 @@
 :root[data-theme="dark"] { --accent: #b197f5; --accent-strong: #8059e6; --accent-soft: #2a2147; --accent-ink: #ffffff;
   --btn-bg: #352a5c; --btn-fg: #ece4ff; --btn-border: #a58bf2; --btn-hover-bg: #45377d; --btn-off-bg: #272f3b; --btn-off-fg: #8d97a6; --btn-off-border: #6b7686;
   --saml: #9aa6f5; --oidc: #4fc3d6; --oauth: #e3a54a; --scim: #ea8fbd; }
+/* Federation 360 palette: page, panel, line, text and table-stripe colours tinted toward the violet accent, so no two 360 apps
+   share a background. Generated in OKLCH from the accent hue. Text and status colours keep 4.5:1 (WCAG AA) on --bg, --surface,
+   --surface-2 and both table stripes, and the accent keeps 4.5:1 on --bg and the panels, in light and dark. Table in the PR (2026-12-05). */
+:root{--bg:#f4f0fd;--surface:#fdfcff;--surface-2:#f0ecfa;--line:#dbd6e8;--fg:#201b2a;--muted:#625b70;--code-bg:#f0ecf9;--row-odd:#efeaf9;--row-even:#e9e3f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15111d;--surface:#1e1a27;--surface-2:#262030;--line:#352f42;--fg:#e8e4f0;--muted:#afa8c0;--code-bg:#191521;--row-odd:#241e2e;--row-even:#2b2536}}
+:root[data-theme="dark"]{--bg:#15111d;--surface:#1e1a27;--surface-2:#262030;--line:#352f42;--fg:#e8e4f0;--muted:#afa8c0;--code-bg:#191521;--row-odd:#241e2e;--row-even:#2b2536}
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -277,3 +283,9 @@ a.app-switch-item:hover { background: var(--surface-2); }
 .fold-body[hidden] { display: none !important; }
 section.fold:not(.stack) > .fold-body:not([hidden]) { margin-top: 12px; }
 .fold-all { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+/* Portal links (360 standard, 2026-12-07): admin-portal links sit at the bottom of their section, after all other content
+   and action buttons, in their own sub-section titled "Portal links:" (src/components/PortalLinks.tsx). */
+.portal-links-block { order: 999; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.portal-links-label { margin: 0; font-weight: 600; color: var(--fg); }
+.portal-links-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.portal-links-row > ul { margin: 0; width: 100%; }

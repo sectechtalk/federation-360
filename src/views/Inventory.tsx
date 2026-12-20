@@ -13,6 +13,7 @@ import { usePref } from "../lib/store";
 import { accessRow } from "../lib/access";
 import { AccessCard, useAccessSnapshot } from "./AccessEnds";
 import { Section } from "../components/Section";
+import { PortalLinks } from "../components/PortalLinks";
 
 const envOpts = Object.keys(ENV_LABEL) as Environment[];
 const platOpts = Object.keys(PLATFORM_LABEL) as Platform[];
@@ -131,7 +132,7 @@ function DiscoveryPanel({ d }: { d: DiscoveryInfo }) {
           </div>
         </details>
       )}
-      {links.length > 0 && <div className="row">{links.map((l) => <a key={l.url} className="btn sm" href={l.url} target="_blank" rel="noreferrer">Open {l.label} in Entra ↗</a>)}</div>}
+      {links.length > 0 && <PortalLinks>{links.map((l) => <a key={l.url} className="btn sm" href={l.url} target="_blank" rel="noreferrer">Open {l.label} in Entra ↗</a>)}</PortalLinks>}
     </fieldset>
   );
 }

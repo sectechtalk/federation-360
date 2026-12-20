@@ -9,6 +9,7 @@ import { browserSignInBlocker, currentRedirectUri, redeemCode, startSignIn, take
 import { sampleAccess } from "../data/sampleAccess";
 import accessScript from "../../access/Export-F360Access.ps1?raw";
 import { Section } from "../components/Section";
+import { PortalLinks } from "../components/PortalLinks";
 
 const SCRIPT_NAME = "Export-F360Access.ps1";
 const GUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -68,11 +69,15 @@ export function AccessCard({ row, example }: { row: AccessRow; example?: boolean
         </details>
       )}
       {!example && row.spId && (
-        <div className="row">
-          <a className="btn sm" href={ACCESS_PORTAL.provisioning(row.spId, row.appId)} target="_blank" rel="noreferrer">Entra: provisioning ↗</a>
-          <a className="btn sm" href={ACCESS_PORTAL.caPolicies} target="_blank" rel="noreferrer">Entra: Conditional Access ↗</a>
-          <a className="btn sm" href={ACCESS_PORTAL.tokenLifetimeDocs} target="_blank" rel="noreferrer">Microsoft Learn: token lifetimes ↗</a>
-        </div>
+        <>
+          <div className="row">
+            <a className="btn sm" href={ACCESS_PORTAL.tokenLifetimeDocs} target="_blank" rel="noreferrer">Microsoft Learn: token lifetimes ↗</a>
+          </div>
+          <PortalLinks>
+            <a className="btn sm" href={ACCESS_PORTAL.provisioning(row.spId, row.appId)} target="_blank" rel="noreferrer">Entra: provisioning ↗</a>
+            <a className="btn sm" href={ACCESS_PORTAL.caPolicies} target="_blank" rel="noreferrer">Entra: Conditional Access ↗</a>
+          </PortalLinks>
+        </>
       )}
     </div>
   );

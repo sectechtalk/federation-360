@@ -34,12 +34,16 @@ Every page works the same way. Each section folds: it starts collapsed so the pa
 heading row or its **Expand** button opens it, while **Expand all** and **Collapse all** sit above every page. Every
 button shows that it is working (for example "Searching…" with a seconds counter), then a tick with what happened or
 a cross with the exact error. Light and dark themes follow your system, or switch them at the bottom of the left rail.
+Federation 360 has its own violet-tinted palette, and every text and status colour keeps a 4.5:1 contrast ratio
+(WCAG AA) in light and dark.
 
-**Getting started**
+**New hire**
 
 | Page | What it does |
 | --- | --- |
 | Start here | The page the app opens on. SAML, OIDC/OAuth and SCIM in plain words, a first/next/every-week path with ticks saved in your browser, and a "someone just asked me to..." guide that sends you to the right page. |
+| Project setup | How to run and update Federation 360 on your PC: the update command, what runs on each port (5173 the app, 8080 the production preview, 5174 the lab test app, 8081 Keycloak for the identity lab) and what each part needs. |
+| Feature requests | Ask for a new feature or report a bug. Opens Remediation 360's Feature requests page in a new tab with Federation 360 already chosen, where you file a change request with your own sign-in. Federation 360 itself sends nothing. The Remediation 360 address can be changed on the page. If Remediation 360 is not running there, the new tab can't connect and the page explains what that means. |
 
 **Manage**
 
@@ -80,7 +84,7 @@ a cross with the exact error. Light and dark themes follow your system, or switc
 | Page | What it does |
 | --- | --- |
 | Learn | Opens with **SSO vs OAuth vs OIDC vs SAML**: an animated explainer in seven short scenes (the two questions every sign-in answers, SSO, OAuth 2.0, OpenID Connect, SAML 2.0, how they work together, and a cheat sheet). It matches the light or dark theme, shows a still picture if you have reduced motion turned on, and has the same content as text under **Read it as text**. Then how to create, maintain and remove each kind of integration, sequence diagrams of every flow, a glossary and a troubleshooting method. Includes **Device SSO**: how macOS Platform SSO and the Windows Primary Refresh Token (PRT) sign a user in to the device, and how that carries on into browser SSO for SAML and OIDC apps, with what to check when the user is prompted anyway. Also the **Flow tracer training**: seven hands-on exercises that take a new admin from reading an example sign-in to capturing one, breaking one in the lab, diagnosing it and sharing a redacted copy. Read-only reading, no tenant access. |
-| Build your lab | Click-by-click steps and a kit (`lab/`) to build your own free Entra practice tenant with Terraform. |
+| Build your lab | Click-by-click steps and a kit (`lab/`) to build your own free Entra practice tenant with Terraform. The kit also holds the **identity lab** ([docs/idlab/README.md](docs/idlab/README.md)): Exercise 1 runs Keycloak in Docker as a second SAML service provider that brokers sign-ins from the lab tenant. |
 
 ## Where each part stands
 
@@ -89,9 +93,9 @@ Honest status, so you know what has been proven and what hasn't.
 | Status | Parts |
 | --- | --- |
 | **Run against a real free Entra test tenant** | Build your lab, Discover, Live test (SAML, OpenID Connect and client credentials), SCIM lab. |
-| **Built and unit-tested, not yet run for real** | Federation 360 Capture extension (tested end to end in Chromium against a stand-in sign-in server; it loads and connects in Edge and Chrome, but a capture of a real Entra sign-in has not been confirmed yet). Flow tracer's Entra's verdict and `signin-logs/Connect-F360SignInLogs.ps1` (tested with Microsoft Graph mocked; needs an Entra ID P1 tenant to run for real). Connectivity test script (not yet published through Intune to managed devices). |
+| **Built and unit-tested, not yet run for real** | Federation 360 Capture extension (tested end to end in Chromium against a stand-in sign-in server; it loads and connects in Edge and Chrome, but a capture of a real Entra sign-in has not been confirmed yet). Flow tracer's Entra's verdict and `signin-logs/Connect-F360SignInLogs.ps1` (tested with Microsoft Graph mocked; needs an Entra ID P1 tenant to run for real). Connectivity test script (not yet published through Intune to managed devices). Identity lab Exercise 1: the Keycloak enterprise app is created by the lab Terraform and Keycloak starts in Docker, but a brokered sign-in from Entra through Keycloak has not been confirmed end to end yet. Feature requests (needs Remediation 360 running on the same PC). |
 | **Tried on the built-in sample data only** | OAuth grants, MFA and SSO coverage, Detections (including Read from your tenant), Investigate, How access ends, Activity, User lookup. Their PowerShell scripts, `posture/Export-F360Posture.ps1`, `detections/Export-F360SignIns.ps1`, `access/Export-F360Access.ps1`, `activity/Export-F360Activity.ps1` and `lookup/Export-F360UserAccess.ps1`, have not been run yet. |
-| **Reference content** | Start here, Learn (including the SSO vs OAuth vs OIDC vs SAML animation and Device SSO), Setup wizards, Playbooks, and the SAML, JWT, SCIM and metadata decoders, which work on anything you paste. |
+| **Reference content** | Start here, Project setup, Learn (including the SSO vs OAuth vs OIDC vs SAML animation and Device SSO), Setup wizards, Playbooks, and the SAML, JWT, SCIM and metadata decoders, which work on anything you paste. |
 | **Not built yet** | Identity settings kept as Terraform with drift checks, a SCIM joiner/mover/leaver test run, and access review sheets. |
 
 ## Use it
@@ -117,8 +121,9 @@ docker compose up --build -d     # open http://localhost:5173
 | `docker compose logs -f dev` | Watch the app's log (Ctrl+C stops watching, not the app). |
 | `docker compose down` | Stop it. |
 | `docker compose --profile preview up --build -d preview` | Run the production build on http://localhost:8080. |
+| `docker compose --profile keycloak up -d keycloak` | Start Keycloak for the identity lab on http://localhost:8081 (use `lab/idlab/Start-F360Keycloak.ps1` the first time; it also sets up the Entra identity provider). |
 
-Both ports listen on `127.0.0.1` only, so nobody else on your network can open them. The app starts again on its own
+Every port listens on `127.0.0.1` only, so nobody else on your network can open them. The app starts again on its own
 when Docker starts, until you stop it with `docker compose down`. If you change `package.json`, run
 `docker compose down -v` and then `docker compose up --build -d`. Keep port 5173: Discover's browser sign-in uses
 `http://localhost:5173` as its redirect URI.
@@ -156,6 +161,7 @@ read-only (Detections and Investigate have **Read from your tenant**, the same b
 | Investigate | Nothing. Files are read and hashed in that tab only; the case is gone on reload unless you download the evidence pack. **Read from your tenant** and **Verify containment** read Microsoft Graph with your own sign-in (`AuditLog.Read.All`, `Directory.Read.All`). The contain and clean-up runbooks change the tenant only when you run them with `-Run`. | When you add a file, read the tenant or click Verify containment |
 | MFA and SSO coverage | Microsoft Graph, read-only (adds `UserAuthenticationMethod.Read.All` and `Policy.Read.All`, delegated). Keeps method types only, never phone numbers or keys. | Only after you sign in or load the script's file |
 | Connectivity test script | Only the hosts in its plan, anonymously | When it runs on a device |
+| Feature requests | Nothing. It opens Remediation 360's own page in a new tab; what you type there goes to Remediation 360 with your own sign-in. | When you click the button |
 | Federation 360 Capture extension | Nothing. Hands sign-in hops only to Federation 360's own pages open in the same browser, when one asks. | While it's loaded |
 | Flow tracer: Entra's verdict | Microsoft Graph sign-in logs, read-only (`AuditLog.Read.All`, delegated) | Only after you set it up and sign in |
 
@@ -254,6 +260,7 @@ with no stored secrets.
 | `.github/workflows/lab.yml` | The workflow the scripts start. |
 | `lab/scim/Start-F360ScimLab.ps1` | Optional. A SCIM 2.0 app on your PC behind a free Cloudflare quick tunnel, with Entra provisioning pointed at it. Every request is saved for the SCIM checker. |
 | `lab/testapp/Start-F360TestApp.ps1` | Optional. Starts the lab test app in Docker on `http://localhost:5174` for the **Live test** page. |
+| `lab/idlab/Start-F360Keycloak.ps1` | Optional. Identity lab: writes a random Keycloak admin password to the gitignored `lab/idlab/.local`, starts Keycloak in Docker on `http://localhost:8081` and creates the `entra-saml` identity provider from the lab tenant's federation metadata, with email and name mappers. Needs the `LAB-Keycloak-SAML` app from the lab Terraform. Steps in [docs/idlab/README.md](docs/idlab/README.md). |
 | `lab/testapp/azure/` | Optional. The same test app on Azure Static Web Apps, Free plan only ([details](lab/testapp/azure/README.md)). |
 
 ```powershell
@@ -263,6 +270,7 @@ with no stored secrets.
 ./lab/Invoke-F360Lab.ps1 -Action apply
 ./lab/scim/Start-F360ScimLab.ps1 -TenantId <lab-tenant-id>   # optional: SCIM provisioning
 ./lab/testapp/Start-F360TestApp.ps1                          # optional: Live test page
+./lab/idlab/Start-F360Keycloak.ps1 -TenantId <lab-tenant-id> -AppId <keycloak-app-id>   # optional: identity lab
 ```
 
 **Only ever point the lab kit at a tenant you created for testing.** It creates users and apps.
@@ -316,7 +324,8 @@ switcher shows each tool's full name, and links to it once it is published.
 | --- | --- | --- |
 | **Entity 360** ([github.com/sectechtalk/entity-360](https://github.com/sectechtalk/entity-360)) | Read-only identity investigation for one person: sign-ins, roles, devices and account state. | Detections, Activity and Investigate load its timeline CSV exports (`entity-360-<view>-<user id>-<date>.csv`). |
 | **certificates-360** | Certificate and secret inventory. | Reads Federation 360's **Export expiry report** ([format](docs/credentials-export.md)). |
-| **Remediation 360** | Makes changes and rollouts, with its own approval and audit trail. | User lookup and Investigate open it with a contain request filled in. Federation 360 itself never writes to your tenant. |
+| **Remediation 360** | Makes changes and rollouts, with its own approval and audit trail. | User lookup and Investigate open it with a contain request filled in, and Feature requests opens its ticket form. Federation 360 itself never writes to your tenant. |
+| **Exchange 360** | Exchange Online mail flow troubleshooting and administration. | Listed in the app switcher; not linked yet. |
 
 ## For developers
 
@@ -340,11 +349,11 @@ access/           How access ends export script
 activity/         Activity export script
 lookup/           User lookup export script
 detections/       sign-in and audit log export script
-lab/              practice tenant kit, SCIM lab app, Live test app
+lab/              practice tenant kit, SCIM lab app, Live test app, identity lab (Keycloak)
 connectivity/     agentless connectivity test script
 vendor/           the shared tenant collector package
 tests/            vitest tests
-docs/             file formats
+docs/             file formats and the identity lab exercises
 ```
 
 ### The tenant collector
